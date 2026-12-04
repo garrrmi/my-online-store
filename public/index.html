@@ -163,3 +163,17 @@
     function openPolicy(type) {
       const policies = {
         privacy: ["Privacy Policy", "Somayu Herbals collects customer name, contact, and shipping address strictly to fulfill orders and never sells personal data."],
+        shipping: ["Shipping Policy", "Orders are dispatched within 24–48 hours from Yavatmal, Maharashtra via trusted courier partners and delivered within 4–7 working days."],
+        refund: ["Refund & Cancellation", "Orders can be cancelled before dispatch. Damaged or defective items reported within 48 hours of delivery with unboxing video qualify for replacement or refund."]
+      };
+      document.getElementById("policy-title").innerText = policies[type][0];
+      document.getElementById("policy-text").innerText = policies[type][1];
+      document.getElementById("policy-modal").showModal();
+    }
+
+    renderProducts();
+    saveAndRenderCart();
+  </script>
+</body>
+</html>
+
