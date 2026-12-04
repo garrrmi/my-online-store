@@ -115,7 +115,7 @@
     function addToCart(id) {
       cart[id] = (cart[id] || 0) + 1;
       saveAndRenderCart();
-      document.getElementById("cart-drawer").classList.add("open");
+      
     }
 
     function changeQty(id, delta) {
@@ -157,7 +157,8 @@
         return "• " + p.name + " x " + item.qty + " = ₹" + (p.price * item.qty);
       }).join("\n");
       const msg = "*New Order - Somayu Herbals*\n\n" + lines + "\n\n*Total Amount:* ₹" + total + "\n*Customer:* " + name + "\n*Phone:* " + phone + "\n*Address:* " + address;
-      window.open("https://wa.me" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
+            window.open("https://" + "https://whatsapp.com" + WHATSAPP_NUMBER + "&text=" + encodeURIComponent(msg), "_blank");
+
     }
 
     function openPolicy(type) {
