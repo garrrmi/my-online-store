@@ -1,8 +1,198 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Somayu Herbals | Pure Ayurvedic Wellness</title>
+  <script src="https://razorpay.com"></script>
+  <style>
+    :root { --primary: #2d6a4f; --dark: #1b4332; --light: #f4f8f6; --accent: #d4a373; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #fff; color: #222; line-height: 1.6; }
+
+    /* Navbar */
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 5%;
+          background: #fff; border-bottom: 1px solid #e5e5e5; position: sticky; top: 0; z-index: 100; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 700; color: var(--dark); }
+    .brand img { height: 42px; width: auto; border-radius: 6px; }
+    .cart-btn { background: var(--primary); color: #fff; border: none; padding: 10px 18px;
+                border-radius: 25px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+    .cart-btn:hover { background: var(--dark); transform: scale(1.03); }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, #1b4332, #2d6a4f); color: #fff; text-align: center; padding: 60px 20px; }
+    .hero h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    .hero p { max-width: 600px; margin: 0 auto 20px; opacity: 0.9; }
+    .hero a { background: var(--accent); color: #111; padding: 12px 26px; border-radius: 6px;
+              text-decoration: none; font-weight: 700; display: inline-block; }
+
+    /* Products */
+    .section { max-width: 1100px; margin: 50px auto; padding: 0 20px; }
+    .section h2 { text-align: center; color: var(--dark); margin-bottom: 30px; font-size: 1.8rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .card { border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden; background: #fff;
+            transition: transform 0.25s, box-shadow 0.25s; display: flex; flex-direction: column; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+    .card img { width: 100%; height: 220px; object-fit: cover; background: var(--light); }
+    .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .price { font-size: 1.25rem; font-weight: 700; color: var(--primary); margin: 8px 0; }
+    .add-btn { width: 100%; padding: 11px; background: var(--primary); color: #fff; border: none;
+               border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .add-btn:hover { background: var(--dark); }
+
+    /* Reviews */
+    .reviews-bg { background: var(--light); padding: 50px 20px; }
+    .review-card { background: #fff; padding: 20px; border-radius: 10px; border-left: 4px solid var(--primary); }
+    .stars { color: #f59e0b; margin-bottom: 6px; }
+
+    /* Slide-out Cart Drawer */
+    .drawer { position: fixed; top: 0; right: -400px; width: 100%; max-width: 380px; height: 100vh;
+              background: #fff; box-shadow: -4px 0 15px rgba(0,0,0,0.15); z-index: 200;
+              transition: right 0.3s ease; display: flex; flex-direction: column; padding: 20px; }
+    .drawer.open { right: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 12px; }
+    .cart-items { flex: 1; overflow-y: auto; margin: 15px 0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .qty-btn { padding: 2px 8px; margin: 0 4px; cursor: pointer; }
+    .checkout-form input, .checkout-form textarea { width: 100%; padding: 9px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 5px; }
+    .pay-btn { width: 100%; padding: 12px; background: #0d6efd; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
+
+    /* Footer */
+    footer { background: var(--dark); color: #ddd; text-align: center; padding: 30px 20px; font-size: 0.9rem; }
+    .policy-links a { color: var(--accent); margin: 0 10px; cursor: pointer; text-decoration: underline; }
+    dialog { max-width: 500px; margin: auto; padding: 25px; border-radius: 10px; border: none; }
+  </style>
+</head>
 <body>
-  <h1>Somayu Herbals Store</h1>
-  <p>Somayu Herbal Shampoo - Rs. 249</p>
-  <p>Somayu Herbal Oil - Rs. 350</p>
-</body>
-</html>
+
+  <nav>
+    <div class="brand">
+      <img src="images/logo.png" alt="Somayu Herbals Logo" onerror="this.style.display='none'">
+      <span>Somayu Herbals</span>
+    </div>
+    <button class="cart-btn" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+  </nav>
+
+  <section class="hero">
+    <h1>Pure Ayurvedic Care for Everyday Wellness</h1>
+    <p>Handcrafted polyherbal formulations made with authentic Indian herbs—no harsh chemicals.</p>
+    <a href="#products">Shop Herbal Collection</a>
+  </section>
+
+  <section class="section" id="products">
+    <h2>Our Best-Selling Formulations</h2>
+    <div class="grid" id="product-grid"></div>
+  </section>
+
+  <div class="reviews-bg">
+    <section class="section" style="margin: 0 auto;">
+      <h2>What Our Customers Say</h2>
+      <div class="grid">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"Somayu Pain Relief Oil gave noticeable comfort to my knee stiffness within a week. Authentic herbal aroma!"</p>
+          <strong>— Rajesh Deshmukh, Nagpur</strong>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"The herbal shampoo cleans gently without drying my scalp. Very happy with the fast delivery."</p>
+          <strong>— Sneha Kulkarni, Pune</strong>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"Rich natural color from the herbal mehandi and leaves hair super soft. Will definitely reorder."</p>
+          <strong>— Priya Patil, Yavatmal</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="drawer" id="cart-drawer">
+    <div class="drawer-header">
+      <h3>Your Shopping Cart</h3>
+      <button onclick="toggleCart()" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="checkout-form">
+      <h4 style="margin-bottom:10px;">Total: ₹<span id="cart-total">0</span></h4>
+      <input type="text" id="cust-name" placeholder="Full Name *" required />
+      <input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *" required />
+      <input type="email" id="cust-email" placeholder="Email Address *" required />
+      <textarea id="cust-address" rows="2" placeholder="Full Shipping Address with PIN Code *" required></textarea>
+      <button class="pay-btn" onclick="startCheckout()">Pay Securely via UPI / Card</button>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>Somayu Herbals</strong> | Wadgaon Road, Yavatmal, Maharashtra, India</p>
+    <p>Email: garrrmi@gmail.com | GST Registered Business</p>
+    <div class="policy-links" style="margin: 12px 0;">
+      <a onclick="openPolicy('privacy')">Privacy Policy</a>
+      <a onclick="openPolicy('shipping')">Shipping Policy</a>
+      <a onclick="openPolicy('refund')">Refund & Cancellation</a>
+    </div>
+    <p>© 2026 Somayu Herbals. All Rights Reserved.</p>
+  </footer>
+
+  <dialog id="policy-modal">
+    <h3 id="policy-title"></h3>
+    <p id="policy-text" style="margin: 15px 0;"></p>
+    <button class="add-btn" onclick="document.getElementById('policy-modal').close()">Close</button>
+  </dialog>
+
+  <script>
+    const PRODUCTS = [
+      { id: "oil", name: "Somayu Pain Relief Herbal Oil (100ml)", price: 299, img: "images/pain-oil.jpg", desc: "50-herb Ayurvedic oil for joint, back, and muscle comfort." },
+      { id: "shampoo", name: "Somayu Herbal Hair Cleanser (200ml)", price: 249, img: "images/shampoo.jpg", desc: "Gentle sulphate-free herbal wash with Shikakai & Bhringraj." },
+      { id: "mehandi", name: "Somayu Pure Herbal Mehandi (150g)", price: 149, img: "images/mehandi.jpg", desc: "Triple-sifted natural henna blended with Amla and Brahmi." }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("somayu_cart")) || {};
+
+    function renderProducts() {
+      document.getElementById("product-grid").innerHTML = PRODUCTS.map(p => `
+        <div class="card">
+          <img src="${p.img}" alt="${p.name}" onerror="this.src='https://placeholder.com'">
+          <div class="card-body">
+            <div>
+              <h3>${p.name}</h3>
+              <p style="font-size:0.9rem;color:#555;margin-top:5px;">${p.desc}</p>
+            </div>
+            <div>
+              <div class="price">₹${p.price}</div>
+              <button class="add-btn" onclick="addToCart('${p.id}')">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      saveAndRenderCart();
+      document.getElementById("cart-drawer").classList.add("open");
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      saveAndRenderCart();
+    }
+
+    function saveAndRenderCart() {
+      localStorage.setItem("somayu_cart", JSON.stringify(cart));
+      let count = 0, total = 0, html = "";
+      for (const id in cart) {
+        const p = PRODUCTS.find(x => x.id === id);
+        if (!p) continue;
+        count += cart[id];
+        total += p.price * cart[id];
+        html += `<div class="cart-item">
+          <div><strong>${p.name}</strong><br>₹${p.price} × ${cart[id]}</div>
+          <div>
+            <button class="qty-btn" onclick="changeQty('${id}', -1)">-</button>
+            <span>${cart[id]}</span>
+            <button class="qty-btn" onclick="changeQty('${id}', 1)">+</button>
+          </div>
+        </div>`;
+      }
