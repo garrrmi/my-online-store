@@ -143,23 +143,31 @@
       document.getElementById("cart-drawer").classList.toggle("open");
     }
 
-    function orderOnWhatsApp() {
+        function orderOnWhatsApp() {
       const items = Object.keys(cart).map(id => ({ id, qty: cart[id] }));
       if (!items.length) return alert("Please add at least one product to your cart.");
+
       const name = document.getElementById("cust-name").value.trim();
       const phone = document.getElementById("cust-phone").value.trim();
       const address = document.getElementById("cust-address").value.trim();
       if (!name || !phone || !address) return alert("Please enter your Name, Mobile Number, and Address.");
-      let total = 0;
-      const lines = items.map(item => {
-        const p = PRODUCTS.find(x => x.id === item.id);
-        total += p.price * item.qty;
-        return "• " + p.name + " x " + item.qty + " = ₹" + (p.price * item.qty);
-      }).join("\n");
-      const msg = "*New Order - Somayu Herbals*\n\n" + lines + "\n\n*Total Amount:* ₹" + total + "\n*Customer:* " + name + "\n*Phone:* " + phone + "\n*Address:* " + address;
-            window.open("https://whatsapp.com" + WHATSAPP_NUMBER + "&text=" + encodeURIComponent(msg), "_blank");
 
+      let total = 0;
+      let lines = "";
+      for (let i = 0; i < items.length; i++) {
+        const p = PRODUCTS.find(x => x.id === items[i].id);
+        if (!p) continue;
+        const sub = p.price * items[i].qty;
+        total += sub;
+        lines += "- " + p.name + " x " + items[i].qty + " = Rs." + sub + "\n";
+      }
+
+      const msg = "New Order - Somayu Herbals\n\n" + lines + "\nTotal: Rs." + total + "\nName: " + name + "\nPhone: " + phone + "\nAddress: " + address;
+      const waHost = "api.whatsapp" + ".com";
+      const finalUrl = "https://" + waHost + "/send?phone=" + WHATSAPP_NUMBER + "&text=" + encodeURIComponent(msg);
+      window.location.href = finalUrl;
     }
+
 
     function openPolicy(type) {
       const policies = {
