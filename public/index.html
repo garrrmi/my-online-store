@@ -35,16 +35,28 @@
     footer { background: var(--dark); color: #ddd; text-align: center; padding: 30px 20px; font-size: 0.9rem; margin-top: 50px; }
     .policy-links a { color: var(--accent); margin: 0 10px; cursor: pointer; text-decoration: underline; }
     dialog { max-width: 500px; margin: auto; padding: 25px; border-radius: 10px; border: none; }
-  </style>
+  
+  nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 5%; background: #fff; border-bottom: 1px solid #e5e5e5; position: sticky; top: 0; z-index: 100; }
+    .brand { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 1.35rem; font-weight: 700; color: var(--dark); text-align: center; }
+    .brand img { height: 90px; width: auto; border-radius: 6px; }
+    .cart-wrap { grid-column: 3; justify-self: end; }
+    .cart-btn { background: var(--primary); color: #fff; border: none; padding: 10px 18px; border-radius: 25px; cursor: pointer; font-weight: 600; }
+    .size-select { width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #ccc; border-radius: 6px; }
+  
+</style>
 </head>
 <body>
-  <nav>
+   <nav>
+    <div></div>
     <div class="brand">
       <img src="images/logo.png" alt="Somayu Herbals Logo">
       <span>Somayu Herbals</span>
     </div>
-    <button class="cart-btn" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+    <div class="cart-wrap">
+      <button class="cart-btn" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+    </div>
   </nav>
+
 
   <section class="hero">
     <h1>Pure Ayurvedic Care for Everyday Wellness</h1>
@@ -91,48 +103,80 @@
 
   <script>
     const WHATSAPP_NUMBER = "919766137217";
-    const PRODUCTS = [
-      { id: "pain-oil", name: "Somayu Pain Relief Herbal Oil (100ml)", price: 299, img: "images/pain-oil.png", desc: "Polyherbal Ayurvedic oil for joint, back, and muscle comfort." },
-      { id: "hair-oil", name: "Somayu Herbal Hair Oil (100ml)", price: 249, img: "images/herbal-hair-oil.png", desc: "Nourishing herbal oil infused with Bhringraj, Amla & Brahmi." },
-      { id: "shampoo", name: "Somayu Herbal Hair Cleanser (200ml)", price: 249, img: "images/shampoo.png", desc: "Gentle sulphate-free herbal wash with Shikakai & Reetha." },
-      { id: "serum", name: "Somayu Herbal Hair Serum (50ml)", price: 279, img: "images/hair-serum.png", desc: "Lightweight non-sticky herbal serum for frizz-free shine." },
-      { id: "mehandi", name: "Somayu Shri Keshi Herbal Mehandi (200g)", price: 120, img: "images/mehandi.png", desc: "100% natural herbal henna for rich color and conditioning." }
+        const PRODUCTS = [
+      {
+        id: "pain-oil", name: "Somayu Pain Relief Herbal Oil", img: "images/pain-oil.png",
+        desc: "Polyherbal Ayurvedic oil for joint, back, and muscle comfort.",
+        variants: [ { size: "100ml", price: 200 }, { size: "200ml", price: 350 }, { size: "500ml", price: 720 } ]
+      },
+      {
+        id: "hair-oil", name: "Somayu Shri Keshi Herbal Hair Oil", img: "images/herbal-hair-oil.png",
+        desc: "Nourishing herbal oil infused with Bhringraj, Amla & Brahmi.",
+        variants: [ { size: "100ml", price: 180 }, { size: "200ml", price: 350 } ]
+      },
+      {
+        id: "shampoo", name: "Somayu Shri Keshi Herbal Hair Cleanser", img: "images/shampoo.png",
+        desc: "Gentle sulphate-free herbal wash with Shikakai & Reetha.",
+        variants: [ { size: "100ml", price: 150 }, { size: "200ml", price: 240 }, { size: "500ml", price: 500 } ]
+      },
+      {
+        id: "serum", name: "Somayu Shri Keshi Herbal Hair Serum", img: "images/hair-serum.png",
+        desc: "Lightweight non-sticky herbal serum for frizz-free shine.",
+        variants: [ { size: "100ml", price: 120 }, { size: "200ml", price: 200 } ]
+      },
+      {
+        id: "mehandi", name: "Somayu Shri Keshi Herbal Mehandi", img: "images/mehandi.png",
+        desc: "100% natural herbal henna for rich color and conditioning.",
+        variants: [ { size: "250gm", price: 120 } ]
+      }
     ];
-    let cart = JSON.parse(localStorage.getItem("somayu_cart")) || {};
+
+    let cart = JSON.parse(localStorage.getItem("somayu_cart_v2")) || {};
 
     function renderProducts() {
-      document.getElementById("product-grid").innerHTML = PRODUCTS.map(p =>
-        '<div class="card">' +
+      document.getElementById("product-grid").innerHTML = PRODUCTS.map(p => {
+        const opts = p.variants.map((v, i) => '<option value="' + i + '">' + v.size + ' — ₹' + v.price + '</option>').join("");
+        return '<div class="card">' +
           '<img src="' + p.img + '" alt="' + p.name + '">' +
           '<div class="card-body">' +
-            '<div><h3>' + p.name + '</h3><p style="font-size:0.9rem;color:#555;margin-top:5px;">' + p.desc + '</p></div>' +
-            '<div><div class="price">₹' + p.price + '</div><button class="add-btn" onclick="addToCart(\'' + p.id + '\')">Add to Cart</button></div>' +
-          '</div>' +
-        '</div>'
-      ).join("");
+            '<div><h3>' + p.name + '</h3><p style="font-size:0.9rem;color:#555;margin-top:5px;">' + p.desc + '</p>' +
+            '<select class="size-select" id="sel-' + p.id + '" onchange="updatePrice(\'' + p.id + '\')">' + opts + '</select></div>' +
+            '<div><div class="price" id="price-' + p.id + '">₹' + p.variants[0].price + '</div>' +
+            '<button class="add-btn" onclick="addToCart(\'' + p.id + '\')">Add to Cart</button></div>' +
+          '</div></div>';
+      }).join("");
+    }
+
+    function updatePrice(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      const idx = document.getElementById("sel-" + id).value;
+      document.getElementById("price-" + id).innerText = "₹" + p.variants[idx].price;
     }
 
     function addToCart(id) {
-      cart[id] = (cart[id] || 0) + 1;
+      const p = PRODUCTS.find(x => x.id === id);
+      const v = p.variants[document.getElementById("sel-" + id).value];
+      const key = id + "_" + v.size;
+      if (!cart[key]) cart[key] = { name: p.name + " (" + v.size + ")", price: v.price, qty: 0 };
+      cart[key].qty += 1;
       saveAndRenderCart();
-      
     }
 
-    function changeQty(id, delta) {
-      cart[id] = (cart[id] || 0) + delta;
-      if (cart[id] <= 0) delete cart[id];
+    function changeQty(key, delta) {
+      cart[key].qty += delta;
+      if (cart[key].qty <= 0) delete cart[key];
       saveAndRenderCart();
     }
 
     function saveAndRenderCart() {
-      localStorage.setItem("somayu_cart", JSON.stringify(cart));
+      localStorage.setItem("somayu_cart_v2", JSON.stringify(cart));
       let count = 0, total = 0, html = "";
-      for (const id in cart) {
-        const p = PRODUCTS.find(x => x.id === id);
-        if (!p) continue;
-        count += cart[id];
-        total += p.price * cart[id];
-        html += '<div class="cart-item"><div><strong>' + p.name + '</strong><br>₹' + p.price + ' × ' + cart[id] + '</div><div><button class="qty-btn" onclick="changeQty(\'' + id + '\', -1)">-</button><span>' + cart[id] + '</span><button class="qty-btn" onclick="changeQty(\'' + id + '\', 1)">+</button></div></div>';
+      for (const key in cart) {
+        count += cart[key].qty;
+        total += cart[key].price * cart[key].qty;
+        html += '<div class="cart-item"><div><strong>' + cart[key].name + '</strong><br>₹' + cart[key].price + ' × ' + cart[key].qty + '</div>' +
+          '<div><button class="qty-btn" onclick="changeQty(\'' + key + '\', -1)">-</button><span>' + cart[key].qty + '</span>' +
+          '<button class="qty-btn" onclick="changeQty(\'' + key + '\', 1)">+</button></div></div>';
       }
       document.getElementById("cart-count").innerText = count;
       document.getElementById("cart-total").innerText = total;
@@ -143,29 +187,27 @@
       document.getElementById("cart-drawer").classList.toggle("open");
     }
 
-        function orderOnWhatsApp() {
-      const items = Object.keys(cart).map(id => ({ id, qty: cart[id] }));
-      if (!items.length) return alert("Please add at least one product to your cart.");
-
+    function orderOnWhatsApp() {
+      const keys = Object.keys(cart);
+      if (!keys.length) return alert("Please add at least one product to your cart.");
       const name = document.getElementById("cust-name").value.trim();
       const phone = document.getElementById("cust-phone").value.trim();
       const address = document.getElementById("cust-address").value.trim();
       if (!name || !phone || !address) return alert("Please enter your Name, Mobile Number, and Address.");
 
-      let total = 0;
-      let lines = "";
-      for (let i = 0; i < items.length; i++) {
-        const p = PRODUCTS.find(x => x.id === items[i].id);
-        if (!p) continue;
-        const sub = p.price * items[i].qty;
+      let total = 0, lines = "";
+      for (let i = 0; i < keys.length; i++) {
+        const item = cart[keys[i]];
+        const sub = item.price * item.qty;
         total += sub;
-        lines += "- " + p.name + " x " + items[i].qty + " = Rs." + sub + "\n";
+        lines += "- " + item.name + " x " + item.qty + " = Rs." + sub + "\n";
       }
 
       const msg = "New Order - Somayu Herbals\n\n" + lines + "\nTotal: Rs." + total + "\nName: " + name + "\nPhone: " + phone + "\nAddress: " + address;
       const waHost = "api.whatsapp" + ".com";
       const finalUrl = "https://" + waHost + "/send?phone=" + WHATSAPP_NUMBER + "&text=" + encodeURIComponent(msg);
       window.location.href = finalUrl;
+
     }
 
 
