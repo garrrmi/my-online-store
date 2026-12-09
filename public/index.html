@@ -153,25 +153,27 @@
 
     let cart = JSON.parse(localStorage.getItem("somayu_cart_v2")) || {};
 
-    function renderProducts() {
+        function renderProducts() {
       document.getElementById("product-grid").innerHTML = PRODUCTS.map(p => {
         const opts = p.variants.map((v, i) => '<option value="' + i + '">' + v.size + ' — ₹' + v.price + '</option>').join("");
         return '<div class="card">' +
-          '<img src="' + p.img + '" alt="' + p.name + '">' +
+          '<img id="img-' + p.id + '" src="' + p.variants[0].img + '" alt="' + p.name + '">' +
           '<div class="card-body">' +
             '<div><h3>' + p.name + '</h3><p style="font-size:0.9rem;color:#555;margin-top:5px;">' + p.desc + '</p>' +
-            '<select class="size-select" id="sel-' + p.id + '" onchange="updatePrice(\'' + p.id + '\')">' + opts + '</select></div>' +
+            '<select class="size-select" id="sel-' + p.id + '" onchange="updateVariant(\'' + p.id + '\')">' + opts + '</select></div>' +
             '<div><div class="price" id="price-' + p.id + '">₹' + p.variants[0].price + '</div>' +
             '<button class="add-btn" onclick="addToCart(\'' + p.id + '\')">Add to Cart</button></div>' +
           '</div></div>';
       }).join("");
     }
 
-    function updatePrice(id) {
+    function updateVariant(id) {
       const p = PRODUCTS.find(x => x.id === id);
       const idx = document.getElementById("sel-" + id).value;
       document.getElementById("price-" + id).innerText = "₹" + p.variants[idx].price;
+      document.getElementById("img-" + id).src = p.variants[idx].img;
     }
+
 
     function addToCart(id) {
       const p = PRODUCTS.find(x => x.id === id);
