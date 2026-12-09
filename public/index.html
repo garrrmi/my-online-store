@@ -109,33 +109,47 @@
 
   <script>
     const WHATSAPP_NUMBER = "919766137217";
-        const PRODUCTS = [
+            const PRODUCTS = [
       {
-        id: "pain-oil", name: "Somayu Pain Relief Herbal Oil", img: "images/pain-oil.png",
+        id: "pain-oil", name: "Somayu Pain Relief Herbal Oil",
         desc: "Polyherbal Ayurvedic oil for joint, back, and muscle comfort.",
-        variants: [ { size: "100ml", price: 200 }, { size: "200ml", price: 350 }, { size: "500ml", price: 720 } ]
+        variants: [
+          { size: "200ml", price: 350, img: "images/pain-oil.png" }
+        ]
       },
       {
-        id: "hair-oil", name: "Somayu Shri Keshi Herbal Hair Oil", img: "images/herbal-hair-oil.png",
+        id: "hair-oil", name: "Somayu Herbal Hair Oil",
         desc: "Nourishing herbal oil infused with Bhringraj, Amla & Brahmi.",
-        variants: [ { size: "100ml", price: 180 }, { size: "200ml", price: 350 } ]
+        variants: [
+          { size: "100ml", price: 180, img: "images/herbal-hair-oil-100ml.png" },
+          { size: "200ml", price: 350, img: "images/herbal-hair-oil.png" }
+        ]
       },
       {
-        id: "shampoo", name: "Somayu Shri Keshi Herbal Hair Cleanser", img: "images/shampoo.png",
+        id: "shampoo", name: "Somayu Herbal Hair Shampoo",
         desc: "Gentle sulphate-free herbal wash with Shikakai & Reetha.",
-        variants: [ { size: "100ml", price: 150 }, { size: "200ml", price: 240 }, { size: "500ml", price: 500 } ]
+        variants: [
+          { size: "100ml", price: 150, img: "images/shampoo-100ml.png" },
+          { size: "200ml", price: 240, img: "images/shampoo.png" }
+        ]
       },
       {
-        id: "serum", name: "Somayu Shri Keshi Herbal Hair Serum", img: "images/hair-serum.png",
+        id: "serum", name: "Somayu Herbal Hair Serum",
         desc: "Lightweight non-sticky herbal serum for frizz-free shine.",
-        variants: [ { size: "100ml", price: 120 }, { size: "200ml", price: 200 } ]
+        variants: [
+          { size: "100ml", price: 120, img: "images/hair-serum.png" },
+          { size: "100ml", price: 200, img: "images/hair-serum-100ml.png" }
+        ]
       },
       {
-        id: "mehandi", name: "Somayu Shri Keshi Herbal Mehandi", img: "images/mehandi.png",
+        id: "mehandi", name: "Somayu Shri Keshi Herbal Mehandi",
         desc: "100% natural herbal henna for rich color and conditioning.",
-        variants: [ { size: "250gm", price: 120 } ]
+        variants: [
+          { size: "250g", price: 120, img: "images/mehandi.png" }
+        ]
       }
     ];
+;
 
     let cart = JSON.parse(localStorage.getItem("somayu_cart_v2")) || {};
 
